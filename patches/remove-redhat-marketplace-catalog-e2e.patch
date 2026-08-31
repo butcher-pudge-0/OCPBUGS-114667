@@ -1,0 +1,63 @@
+diff --git a/test/e2e/util/options.go b/test/e2e/util/options.go
+index c695bf01..209f1dcf 100644
+--- a/test/e2e/util/options.go
++++ b/test/e2e/util/options.go
+@@ -616,7 +616,6 @@ func e2eDefaultAnnotations() []string {
+ 			fmt.Sprintf("%s/packageserver.packageserver=cpu=50m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+ 			fmt.Sprintf("%s/certified-operators-catalog.registry=cpu=30m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+ 			fmt.Sprintf("%s/community-operators-catalog.registry=cpu=30m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+-			fmt.Sprintf("%s/redhat-marketplace-catalog.registry=cpu=30m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+ 			fmt.Sprintf("%s/redhat-operators-catalog.registry=cpu=30m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+ 			fmt.Sprintf("%s/hosted-cluster-config-operator.hosted-cluster-config-operator=cpu=100m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+ 			fmt.Sprintf("%s/control-plane-pki-operator.control-plane-pki-operator=cpu=30m", hyperv1.ResourceRequestOverrideAnnotationPrefix),
+diff --git a/test/e2e/util/util.go b/test/e2e/util/util.go
+index dc88a9b9..f3d16213 100644
+--- a/test/e2e/util/util.go
++++ b/test/e2e/util/util.go
+@@ -128,7 +128,6 @@ var (
+ 		"certified-operators-catalog": 20,
+ 		"community-operators-catalog": 20,
+ 		"redhat-operators-catalog":    20,
+-		"redhat-marketplace-catalog":  20,
+ 		// Temporary workaround for https://issues.redhat.com/browse/OCPBUGS-45182
+ 		"openstack-manila-csi-controllerplugin": 20,
+ 		// Temporary workaround for https://issues.redhat.com/browse/CNV-40820
+@@ -1689,7 +1688,6 @@ func EnsurePodsWithEmptyDirPVsHaveSafeToEvictAnnotations(t *testing.T, ctx conte
+ 			"certified-operators-catalog":            "app",
+ 			"community-operators-catalog":            "app",
+ 			"redhat-operators-catalog":               "app",
+-			"redhat-marketplace-catalog":             "app",
+ 			"openstack-cinder-csi-driver-controller": "app",
+ 			"openstack-manila-csi":                   "app",
+ 			"karpenter":                              "app",
+diff --git a/test/e2e/v2/internal/workload_registry.go b/test/e2e/v2/internal/workload_registry.go
+index 85519dd3..84ec1a9e 100644
+--- a/test/e2e/v2/internal/workload_registry.go
++++ b/test/e2e/v2/internal/workload_registry.go
+@@ -349,14 +349,6 @@ func GetControlPlaneWorkloads() []WorkloadSpec {
+ 				"app": "packageserver",
+ 			},
+ 		},
+-		{
+-			Type:       "Deployment",
+-			Name:       "redhat-marketplace-catalog",
+-			MaxVersion: &semver.Version{Major: 4, Minor: 22, Patch: 0},
+-			PodSelector: map[string]string{
+-				"olm.catalogSource": "redhat-marketplace",
+-			},
+-		},
+ 		{
+ 			Type: "Deployment",
+ 			Name: "redhat-operators-catalog",
+diff --git a/test/e2e/v2/tests/control_plane_workloads_test.go b/test/e2e/v2/tests/control_plane_workloads_test.go
+index 8e0c6b4c..c5cd11ba 100644
+--- a/test/e2e/v2/tests/control_plane_workloads_test.go
++++ b/test/e2e/v2/tests/control_plane_workloads_test.go
+@@ -898,7 +898,6 @@ func NoCrashingPodsTest(getTestCtx internal.TestContextGetter) {
+ 			"certified-operators-catalog":           20,
+ 			"community-operators-catalog":           20,
+ 			"redhat-operators-catalog":              20,
+-			"redhat-marketplace-catalog":            20,
+ 			"openstack-manila-csi-controllerplugin": 20,
+ 			"kubevirt-csi":                          20,
+ 			"aws-ebs-csi-driver-controller":         1,
